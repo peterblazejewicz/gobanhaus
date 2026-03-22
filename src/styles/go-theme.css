@@ -1,0 +1,146 @@
+/* Default: light theme tokens */
+:root,
+[data-theme="light"] {
+  --bg-page: #F5F2EB;
+  --bg-page-elevated: #F5F2EB; /* fallback for light mode if needed, though not used much */
+  --surface-panel: #EEEBE3;
+  --board-surface: #D4A843;
+  --board-line: #2B2118;
+  --board-frame: #2B2118;
+  --stone-black: #1A1A1A;
+  --stone-black-edge: transparent;
+  --stone-white: #F0EDE6;
+  --stone-white-border: #C8C3B8;
+  --accent: #C1440E;
+  --accent-hover: #A3390B; /* derived from light mode hover */
+  --text-primary: #2B2118;
+  --text-secondary: #7A7062;
+  --text-muted: #7A7062; /* approximation for light mode */
+  --star-point: #2B2118;
+  --ko-marker: #C1440E;
+  --ghost-opacity-black: 0.3;
+  --ghost-opacity-white: 0.3;
+  --overlay-backdrop: rgba(43,33,24,0.3);
+  --border-subtle: #D4CFC5;
+  --move-log-bg: #FFFFFF;
+  --move-log-hover: #F5F2EB;
+  --btn-primary-bg: #2B2118;
+  --btn-primary-text: #F0EDE6;
+  --btn-secondary-bg: transparent;
+  --btn-secondary-text: #2B2118;
+  --pass-btn-bg: #2B2118;
+  --pass-btn-text: #F0EDE6;
+  --pass-btn-border: transparent;
+  --pass-btn-hover-bg: #3A3020;
+  --board-frame-width: 2px;
+  --territory-black: rgba(26, 26, 26, 0.25);
+  --territory-white: rgba(240, 237, 230, 0.5);
+}
+
+/* Dark theme tokens */
+[data-theme="dark"] {
+  --bg-page: #1A1714;
+  --bg-page-elevated: #231F1A;
+  --surface-panel: #2A2520;
+  --board-surface: #A07830;
+  --board-line: #3D3428;
+  --board-frame: #4A3F33;
+  --stone-black: #1A1A1A;
+  --stone-black-edge: #3A3632;
+  --stone-white: #E8E4DC;
+  --stone-white-border: #9E9788;
+  --accent: #D4581F;
+  --accent-hover: #E06A30;
+  --text-primary: #E0D9CC;
+  --text-secondary: #8A8070;
+  --text-muted: #5C5448;
+  --star-point: #5A4E40;
+  --ko-marker: #D4581F;
+  --ghost-opacity-black: 0.4;
+  --ghost-opacity-white: 0.35;
+  --overlay-backdrop: rgba(0,0,0,0.5);
+  --border-subtle: #3A3430;
+  --move-log-bg: #231F1A;
+  --move-log-hover: #2E2924;
+  --btn-primary-bg: #E0D9CC;
+  --btn-primary-text: #1A1714;
+  --btn-secondary-bg: #2A2520;
+  --btn-secondary-text: #E0D9CC;
+  --pass-btn-bg: #3D3428;
+  --pass-btn-text: #E0D9CC;
+  --pass-btn-border: #4A3F33;
+  --pass-btn-hover-bg: #4A3F33;
+  --board-frame-width: 1.5px;
+  --territory-black: rgba(200, 190, 170, 0.2);
+  --territory-white: rgba(240, 237, 230, 0.15);
+}
+
+/* System preference fallback (when JS hasn't loaded yet) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="dark"]) {
+    --bg-page: #1A1714;
+    --bg-page-elevated: #231F1A;
+    --surface-panel: #2A2520;
+    --board-surface: #A07830;
+    --board-line: #3D3428;
+    --board-frame: #4A3F33;
+    --stone-black: #1A1A1A;
+    --stone-black-edge: #3A3632;
+    --stone-white: #E8E4DC;
+    --stone-white-border: #9E9788;
+    --accent: #D4581F;
+    --accent-hover: #E06A30;
+    --text-primary: #E0D9CC;
+    --text-secondary: #8A8070;
+    --text-muted: #5C5448;
+    --star-point: #5A4E40;
+    --ko-marker: #D4581F;
+    --ghost-opacity-black: 0.4;
+    --ghost-opacity-white: 0.35;
+    --overlay-backdrop: rgba(0,0,0,0.5);
+    --border-subtle: #3A3430;
+    --move-log-bg: #231F1A;
+    --move-log-hover: #2E2924;
+    --btn-primary-bg: #E0D9CC;
+    --btn-primary-text: #1A1714;
+    --btn-secondary-bg: #2A2520;
+    --btn-secondary-text: #E0D9CC;
+    --pass-btn-bg: #3D3428;
+    --pass-btn-text: #E0D9CC;
+    --pass-btn-border: #4A3F33;
+    --pass-btn-hover-bg: #4A3F33;
+    --board-frame-width: 1.5px;
+    --territory-black: rgba(200, 190, 170, 0.2);
+    --territory-white: rgba(240, 237, 230, 0.15);
+  }
+}
+
+/* Smooth theme transition */
+html {
+  transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease;
+}
+[data-theme] {
+  transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease;
+}
+.transition-colors-theme {
+  transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease;
+}
+
+/* Move Log Scrollbar */
+[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: var(--board-line);
+}
+[data-theme="dark"] ::-webkit-scrollbar-track {
+  background: var(--bg-page);
+}
+
+/* Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
