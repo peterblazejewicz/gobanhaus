@@ -1,0 +1,198 @@
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import {
+  createBoard, applyMove, hashBoard, calculateScore, toCoordinate,
+  BLACK, WHITE, BOARD_SIZE, COLUMNS,
+  type Board, type Player, type Position, type Move, type PassMove,
+  type MoveResult, type ScoreResult,
+} from '@/lib/game-engine';
+
+// ─── State types ─────────────────────────────────────────
+
+export interface GameState {
+  board: Board;
+  currentPlayer: Player;
+  moveHistory: (Move | PassMove)[];
+  capturedByBlack: number;
+  capturedByWhite: number;
+  previousBoardHash: string | null;
+  koPoint: Position | null;
+  consecutivePasses: number;
+  gameOver: boolean;
+}
+
+// Re-export engine types and constants for components
+export { BLACK, WHITE, BOARD_SIZE, COLUMNS };
+export type { Player, Position, MoveResult, ScoreResult };
+
+// ─── Initial state ───────────────────────────────────────
+
+function createInitialState(): GameState {
+  return {
+    board: createBoard(),
+    currentPlayer: BLACK,
+    moveHistory: [],
+    capturedByBlack: 0,
+    capturedByWhite: 0,
+    previousBoardHash: null,
+    koPoint: null,
+    consecutivePasses: 0,
+    gameOver: false,
+  };
+}
+
+// ─── localStorage ────────────────────────────────────────
+
+const STORAGE_KEY = 'gobanhaus_state_v3';
+
+function loadState(): GameState | null {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      if (parsed.version === 3) return parsed.state as GameState;
+    }
+  } catch {
+    // Private browsing or corrupt data
+  }
+  return null;
+}
+
+function saveState(state: GameState): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 3, state }));
+  } catch {
+    // Silent fail — private browsing
+  }
+}
+
+function clearState(): void {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Silent fail
+  }
+}
+
+// ─── Hook ────────────────────────────────────────────────
+
+export function useGoGame() {
+  const [state, setState] = useState<GameState>(() => loadState() ?? createInitialState());
+
+  // Persist on every state change
+  useEffect(() => {
+    saveState(state);
+  }, [state]);
+
+  // Derived: last placed move position
+  const lastMove = useMemo((): Position | null => {
+    for (let i = state.moveHistory.length - 1; i >= 0; i--) {
+      const entry = state.moveHistory[i]!;
+      if (!('pass' in entry)) {
+        return { row: entry.row, col: entry.col };
+      }
+    }
+    return null;
+  }, [state.moveHistory]);
+
+  // Derived: score (only when game is over)
+  const score = useMemo((): ScoreResult | null => {
+    if (!state.gameOver) return null;
+    return calculateScore(state.board, state.capturedByBlack, state.capturedByWhite);
+  }, [state.gameOver, state.board, state.capturedByBlack, state.capturedByWhite]);
+
+  const playMove = useCallback((row: number, col: number): MoveResult => {
+    if (state.gameOver) {
+      return { valid: false, reason: 'occupied' };
+    }
+
+    const result = applyMove(
+      state.board,
+      { player: state.currentPlayer, row, col },
+      state.previousBoardHash,
+      state.koPoint,
+    );
+
+    if (result.valid && result.board && result.captured) {
+      const move: Move = { player: state.currentPlayer, row, col };
+      setState({
+        board: result.board,
+        currentPlayer: state.currentPlayer === BLACK ? WHITE : BLACK,
+        moveHistory: [...state.moveHistory, move],
+        capturedByBlack: state.capturedByBlack + (state.currentPlayer === BLACK ? result.captured.length : 0),
+        capturedByWhite: state.capturedByWhite + (state.currentPlayer === WHITE ? result.captured.length : 0),
+        previousBoardHash: hashBoard(state.board),
+        koPoint: result.koPoint ?? null,
+        consecutivePasses: 0,
+        gameOver: false,
+      });
+    }
+
+    return result;
+  }, [state]);
+
+  const pass = useCallback(() => {
+    if (state.gameOver) return;
+
+    const newPassCount = state.consecutivePasses + 1;
+    const passMove: PassMove = { player: state.currentPlayer, pass: true };
+
+    setState({
+      ...state,
+      currentPlayer: state.currentPlayer === BLACK ? WHITE : BLACK,
+      moveHistory: [...state.moveHistory, passMove],
+      koPoint: null,
+      consecutivePasses: newPassCount,
+      gameOver: newPassCount >= 2,
+    });
+  }, [state]);
+
+  const undo = useCallback(() => {
+    if (state.moveHistory.length === 0) return;
+
+    // Replay all moves except the last one from a fresh board
+    const movesToReplay = state.moveHistory.slice(0, -1);
+    let replayState = createInitialState();
+
+    for (const entry of movesToReplay) {
+      if ('pass' in entry) {
+        replayState = {
+          ...replayState,
+          currentPlayer: replayState.currentPlayer === BLACK ? WHITE : BLACK,
+          moveHistory: [...replayState.moveHistory, entry],
+          koPoint: null,
+          consecutivePasses: replayState.consecutivePasses + 1,
+          gameOver: replayState.consecutivePasses + 1 >= 2,
+        };
+      } else {
+        const result = applyMove(
+          replayState.board,
+          { player: replayState.currentPlayer, row: entry.row, col: entry.col },
+          replayState.previousBoardHash,
+          replayState.koPoint,
+        );
+        if (result.valid && result.board && result.captured) {
+          replayState = {
+            board: result.board,
+            currentPlayer: replayState.currentPlayer === BLACK ? WHITE : BLACK,
+            moveHistory: [...replayState.moveHistory, entry],
+            capturedByBlack: replayState.capturedByBlack + (replayState.currentPlayer === BLACK ? result.captured.length : 0),
+            capturedByWhite: replayState.capturedByWhite + (replayState.currentPlayer === WHITE ? result.captured.length : 0),
+            previousBoardHash: hashBoard(replayState.board),
+            koPoint: result.koPoint ?? null,
+            consecutivePasses: 0,
+            gameOver: false,
+          };
+        }
+      }
+    }
+
+    setState(replayState);
+  }, [state]);
+
+  const newGame = useCallback(() => {
+    clearState();
+    setState(createInitialState());
+  }, []);
+
+  return { state, playMove, pass, undo, newGame, lastMove, score };
+}
