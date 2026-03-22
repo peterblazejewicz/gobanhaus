@@ -3,7 +3,7 @@ import {
   createBoard, applyMove, hashBoard,
   BLACK, WHITE, EMPTY, BOARD_SIZE,
 } from '@/lib/game-engine';
-import type { Board, Move, PassMove, Position } from '@/lib/game-engine';
+import type { Move, PassMove, Position } from '@/lib/game-engine';
 
 /**
  * Simulates the undo replay logic from useGoGame.ts:

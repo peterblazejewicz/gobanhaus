@@ -86,6 +86,7 @@ npm run test             # Run all tests (engine + integration)
 npm run test:engine      # Run game engine unit tests (Vitest, Node)
 npm run test:engine:watch # Watch mode for engine tests
 npm run test:integration # Run Playwright browser tests
+npm run lint             # ESLint check (src/ and tests/)
 ```
 
 ## Testing

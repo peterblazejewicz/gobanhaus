@@ -54,10 +54,9 @@ test('new game clears persisted state', async ({ page }) => {
   await expect(page.locator('text=Black\'s turn')).toBeVisible();
 });
 
-test('works in private browsing mode (localStorage unavailable)', async ({ page, context }) => {
+test('works in private browsing mode (localStorage unavailable)', async ({ page }) => {
   // Simulate localStorage failure by overriding setItem
   await page.evaluate(() => {
-    const orig = Storage.prototype.setItem;
     Storage.prototype.setItem = function() {
       throw new DOMException('QuotaExceededError');
     };

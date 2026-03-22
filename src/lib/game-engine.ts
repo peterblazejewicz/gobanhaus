@@ -317,6 +317,9 @@ export function calculateScore(
  * Row 0 = bottom of board (row 1), columns skip I.
  */
 export function toCoordinate(row: number, col: number): string {
+  if (!inBounds(row, col)) {
+    throw new RangeError(`toCoordinate: (${row}, ${col}) is out of bounds`);
+  }
   const colLetter = COLUMNS[col];
   const rowNum = BOARD_SIZE - row;
   return `${colLetter}${rowNum}`;
@@ -326,9 +329,18 @@ export function toCoordinate(row: number, col: number): string {
  * Convert human-readable coordinate to board indices (e.g., "C3" → { row: 6, col: 2 }).
  */
 export function fromCoordinate(coord: string): Position {
+  if (!coord || coord.length < 2) {
+    throw new RangeError(`fromCoordinate: invalid coordinate "${coord}"`);
+  }
   const colLetter = coord[0]!.toUpperCase();
-  const rowNum = parseInt(coord.slice(1), 10);
   const col = COLUMNS.indexOf(colLetter);
+  if (col === -1) {
+    throw new RangeError(`fromCoordinate: unknown column "${colLetter}"`);
+  }
+  const rowNum = parseInt(coord.slice(1), 10);
+  if (isNaN(rowNum) || rowNum < 1 || rowNum > BOARD_SIZE) {
+    throw new RangeError(`fromCoordinate: invalid row in "${coord}"`);
+  }
   const row = BOARD_SIZE - rowNum;
   return { row, col };
 }

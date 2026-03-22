@@ -1,9 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import {
-  createBoard, applyMove, getGroup, hashBoard,
+  createBoard, applyMove,
   BLACK, WHITE, EMPTY,
 } from '@/lib/game-engine';
-import type { Move } from '@/lib/game-engine';
 
 describe('capture', () => {
   it('captures a single surrounded stone', () => {

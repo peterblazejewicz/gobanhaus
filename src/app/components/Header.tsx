@@ -1,5 +1,4 @@
 import React from 'react';
-import { GameState } from '../hooks/useGoGame';
 import { ThemeToggle } from './ThemeToggle';
 import { ThemePreference } from '../hooks/useTheme';
 

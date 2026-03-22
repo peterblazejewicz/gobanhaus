@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
-  createBoard, applyMove, hashBoard, calculateScore, toCoordinate,
+  createBoard, applyMove, hashBoard, calculateScore,
   BLACK, WHITE, BOARD_SIZE, COLUMNS,
   type Board, type Player, type Position, type Move, type PassMove,
   type MoveResult, type ScoreResult,

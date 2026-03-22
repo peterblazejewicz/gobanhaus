@@ -78,6 +78,7 @@ export const Home = () => {
                     <div className="text-sm text-[var(--text-secondary)] text-center space-y-1">
                       <p>Black: {score.blackTerritory} territory + {score.blackCaptures} captures = {score.blackTotal}</p>
                       <p>White: {score.whiteTerritory} territory + {score.whiteCaptures} captures + {score.komi} komi = {score.whiteTotal}</p>
+                      <p className="text-xs opacity-60 mt-1">Komi compensates White for Black&apos;s first-move advantage</p>
                     </div>
                   )}
                   <div className="flex gap-3 mt-2 w-full">

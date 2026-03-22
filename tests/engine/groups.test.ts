@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
-  createBoard, getGroup, BOARD_SIZE,
-  BLACK, WHITE, EMPTY,
+  createBoard, getGroup,
+  BLACK, WHITE,
 } from '@/lib/game-engine';
 
 describe('getGroup', () => {
