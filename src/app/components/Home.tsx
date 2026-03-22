@@ -85,6 +85,12 @@ export const Home = () => {
                 <div className="flex flex-col items-center w-full max-w-xs md:max-w-sm gap-4 bg-[var(--surface-panel)] p-6 rounded-lg border border-[var(--border-subtle)] transition-colors-theme">
                   <h2 className="text-2xl font-bold text-[var(--text-primary)] text-center">Game Over</h2>
                   <p className="text-[var(--text-primary)] text-lg font-medium">{resultText}</p>
+                  {score && (
+                    <div className="text-sm text-[var(--text-secondary)] text-center space-y-1">
+                      <p>Black: {score.blackTerritory} territory + {score.blackCaptures} captures = {score.blackTotal}</p>
+                      <p>White: {score.whiteTerritory} territory + {score.whiteCaptures} captures + {score.komi} komi = {score.whiteTotal}</p>
+                    </div>
+                  )}
                   <div className="flex gap-3 mt-2 w-full">
                     <button
                       onClick={handleNewGame}
