@@ -11,8 +11,10 @@ export const useTheme = () => {
       if (stored) {
         setPreference(stored);
       }
-    } catch {
-      // Private browsing — theme defaults to 'system'
+    } catch (e) {
+      if (!(e instanceof DOMException && e.name === 'SecurityError')) {
+        console.warn('[gobanhaus] Unable to load theme preference:', e);
+      }
     }
   }, []);
 

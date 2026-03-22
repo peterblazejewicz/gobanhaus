@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
+import { toast } from 'sonner';
 import {
   createBoard, applyMove, hashBoard, calculateScore,
   BLACK, WHITE, BOARD_SIZE, COLUMNS,
@@ -61,6 +62,9 @@ function isValidState(s: unknown): s is GameState {
   if (!Array.isArray(state.board) || state.board.length !== BOARD_SIZE) return false;
   for (const row of state.board) {
     if (!Array.isArray(row) || row.length !== BOARD_SIZE) return false;
+    for (const cell of row) {
+      if (cell !== 0 && cell !== 1 && cell !== 2) return false;
+    }
   }
   if (state.currentPlayer !== BLACK && state.currentPlayer !== WHITE) return false;
   if (!Array.isArray(state.moveHistory)) return false;
@@ -107,8 +111,10 @@ function saveState(state: GameState): void {
 function clearState(): void {
   try {
     localStorage.removeItem(STORAGE_KEY);
-  } catch {
-    // Silent fail
+  } catch (e) {
+    if (!(e instanceof DOMException && e.name === 'SecurityError')) {
+      console.warn('[gobanhaus] Unable to clear saved game:', e);
+    }
   }
 }
 
@@ -213,6 +219,7 @@ export function useGoGame() {
         if (!result.valid || !result.board || !result.captured) {
           // History is corrupt — abort replay and reset
           console.error('[gobanhaus] Undo replay failed: invalid move in history', entry);
+          toast.error('Game history was corrupted. Starting a new game.');
           clearState();
           setState(createInitialState());
           return;
