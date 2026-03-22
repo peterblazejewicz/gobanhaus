@@ -6,7 +6,7 @@ import { useGoGame, BLACK, COLUMNS, BOARD_SIZE } from '../hooks/useGoGame';
 import { useTheme } from '../hooks/useTheme';
 import { motion, AnimatePresence } from 'motion/react';
 import { ThemeToggle } from './ThemeToggle';
-import type { Move, PassMove } from '@/lib/game-engine';
+import type { Move, PassMove } from '../hooks/useGoGame';
 
 function formatMoveEntry(entry: Move | PassMove): { isBlack: boolean; text: string } {
   const isBlack = entry.player === BLACK;
@@ -161,8 +161,8 @@ export const Home = () => {
                       <span
                         className="inline-block w-3 h-3 rounded-full"
                         style={{
-                          backgroundColor: isBlack ? '#1A1A1A' : '#E8E4DC',
-                          border: isBlack ? '1.5px solid #5A5048' : '1px solid #9E9788',
+                          backgroundColor: isBlack ? 'var(--stone-black)' : 'var(--stone-white)',
+                          border: isBlack ? '1.5px solid var(--stone-black-edge)' : '1px solid var(--stone-white-border)',
                         }}
                       />
                       {text}
@@ -205,7 +205,7 @@ export const Home = () => {
                 </button>
                 <button
                   onClick={confirmNewGame}
-                  className="px-6 py-2 bg-[var(--accent)] text-[#FFFFFF] rounded-[8px] font-bold hover:bg-[var(--accent-hover)] transition-colors"
+                  className="px-6 py-2 bg-[var(--accent)] text-[var(--btn-primary-text)] rounded-[8px] font-bold hover:bg-[var(--accent-hover)] transition-colors"
                 >
                   Confirm
                 </button>

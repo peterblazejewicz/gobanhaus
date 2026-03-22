@@ -21,7 +21,7 @@ export interface PassMove {
 
 export interface MoveResult {
   valid: boolean;
-  reason?: 'occupied' | 'suicide' | 'ko' | 'out_of_bounds';
+  reason?: 'occupied' | 'suicide' | 'ko' | 'out_of_bounds' | 'game_over';
   board?: Board;
   captured?: Position[];
   koPoint?: Position | null;

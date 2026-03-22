@@ -1,7 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import { BLACK, WHITE, COLUMNS, BOARD_SIZE } from '../hooks/useGoGame';
-import type { GameState, Player } from '../hooks/useGoGame';
-import type { Move, PassMove } from '@/lib/game-engine';
+import type { GameState, Player, Move, PassMove } from '../hooks/useGoGame';
 
 interface SidebarProps {
   state: GameState;
@@ -36,7 +35,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ state }) => {
             <div className="absolute left-0 top-0 bottom-0 w-[6px] bg-[var(--accent)]" />
           )}
           <div className="flex items-center gap-3 pl-1">
-            <div className="w-6 h-6 rounded-full" style={{ backgroundColor: '#1A1A1A', border: '1.5px solid #5A5048' }} />
+            <div className="w-6 h-6 rounded-full" style={{ backgroundColor: 'var(--stone-black)', border: '1.5px solid var(--stone-black-edge)' }} />
             <span className="font-bold text-[var(--text-primary)]">Black</span>
           </div>
           <div className="text-[15px] text-[var(--text-secondary)]">
@@ -50,7 +49,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ state }) => {
             <div className="absolute left-0 top-0 bottom-0 w-[6px] bg-[var(--accent)]" />
           )}
           <div className="flex items-center gap-3 pl-1">
-            <div className="w-6 h-6 rounded-full" style={{ backgroundColor: '#E8E4DC', border: '1px solid #9E9788' }} />
+            <div className="w-6 h-6 rounded-full" style={{ backgroundColor: 'var(--stone-white)', border: '1px solid var(--stone-white-border)' }} />
             <span className="font-bold text-[var(--text-primary)]">White</span>
           </div>
           <div className="text-[15px] text-[var(--text-secondary)]">
@@ -77,8 +76,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ state }) => {
                     <span
                       className="inline-block w-3 h-3 rounded-full"
                       style={{
-                        backgroundColor: isBlack ? '#1A1A1A' : '#E8E4DC',
-                        border: isBlack ? '1.5px solid #5A5048' : '1px solid #9E9788',
+                        backgroundColor: isBlack ? 'var(--stone-black)' : 'var(--stone-white)',
+                        border: isBlack ? '1.5px solid var(--stone-black-edge)' : '1px solid var(--stone-white-border)',
                       }}
                     />
                     {text}

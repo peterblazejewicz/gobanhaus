@@ -22,7 +22,7 @@ export interface GameState {
 
 // Re-export engine types and constants for components
 export { BLACK, WHITE, BOARD_SIZE, COLUMNS };
-export type { Player, Position, MoveResult, ScoreResult };
+export type { Player, Position, Move, PassMove, MoveResult, ScoreResult };
 
 // ─── Initial state ───────────────────────────────────────
 
@@ -102,7 +102,7 @@ export function useGoGame() {
 
   const playMove = useCallback((row: number, col: number): MoveResult => {
     if (state.gameOver) {
-      return { valid: false, reason: 'occupied' };
+      return { valid: false, reason: 'game_over' };
     }
 
     const result = applyMove(
@@ -155,13 +155,14 @@ export function useGoGame() {
 
     for (const entry of movesToReplay) {
       if ('pass' in entry) {
+        const newPassCount = replayState.consecutivePasses + 1;
         replayState = {
           ...replayState,
           currentPlayer: replayState.currentPlayer === BLACK ? WHITE : BLACK,
           moveHistory: [...replayState.moveHistory, entry],
           koPoint: null,
-          consecutivePasses: replayState.consecutivePasses + 1,
-          gameOver: replayState.consecutivePasses + 1 >= 2,
+          consecutivePasses: newPassCount,
+          gameOver: newPassCount >= 2,
         };
       } else {
         const result = applyMove(
@@ -170,19 +171,24 @@ export function useGoGame() {
           replayState.previousBoardHash,
           replayState.koPoint,
         );
-        if (result.valid && result.board && result.captured) {
-          replayState = {
-            board: result.board,
-            currentPlayer: replayState.currentPlayer === BLACK ? WHITE : BLACK,
-            moveHistory: [...replayState.moveHistory, entry],
-            capturedByBlack: replayState.capturedByBlack + (replayState.currentPlayer === BLACK ? result.captured.length : 0),
-            capturedByWhite: replayState.capturedByWhite + (replayState.currentPlayer === WHITE ? result.captured.length : 0),
-            previousBoardHash: hashBoard(replayState.board),
-            koPoint: result.koPoint ?? null,
-            consecutivePasses: 0,
-            gameOver: false,
-          };
+        if (!result.valid || !result.board || !result.captured) {
+          // History is corrupt — abort replay and reset
+          console.error('[gobanhaus] Undo replay failed: invalid move in history', entry);
+          clearState();
+          setState(createInitialState());
+          return;
         }
+        replayState = {
+          board: result.board,
+          currentPlayer: replayState.currentPlayer === BLACK ? WHITE : BLACK,
+          moveHistory: [...replayState.moveHistory, entry],
+          capturedByBlack: replayState.capturedByBlack + (replayState.currentPlayer === BLACK ? result.captured.length : 0),
+          capturedByWhite: replayState.capturedByWhite + (replayState.currentPlayer === WHITE ? result.captured.length : 0),
+          previousBoardHash: hashBoard(replayState.board),
+          koPoint: result.koPoint ?? null,
+          consecutivePasses: 0,
+          gameOver: false,
+        };
       }
     }
 
