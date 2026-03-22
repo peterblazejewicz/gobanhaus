@@ -21,16 +21,14 @@ test('game state persists across page reload', async ({ page }) => {
   await expect(page.locator('text=White\'s turn')).toBeVisible();
 });
 
-test('captures persist across reload', async ({ page }) => {
+test('move history persists across reload', async ({ page }) => {
   const cells = page.locator('[data-cell]');
-  // Set up a simple capture: surround a white stone
-  // Place black stones around (0,1)
-  await cells.nth(0).click();  // Black at (0,0)
-  await cells.nth(1).click();  // White at (0,1) — will be captured
-  await cells.nth(2).click();  // Black at (0,2)
-  await cells.nth(10).click(); // White somewhere else
-  // Black plays adjacent to complete surround... this is complex
-  // Let's just verify the state is saved by checking move count
+  // Play 4 moves
+  await cells.nth(0).click();  // Black
+  await cells.nth(1).click();  // White
+  await cells.nth(2).click();  // Black
+  await cells.nth(10).click(); // White
+
   await page.reload();
   await page.waitForSelector('[data-cell]');
 
