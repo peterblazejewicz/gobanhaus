@@ -2,21 +2,10 @@ import React, { useState } from 'react';
 import { Header } from './Header';
 import { Sidebar } from './Sidebar';
 import { Board } from './Board';
-import { useGoGame, BLACK, COLUMNS, BOARD_SIZE } from '../hooks/useGoGame';
+import { useGoGame, BLACK, formatMoveEntry } from '../hooks/useGoGame';
 import { useTheme } from '../hooks/useTheme';
 import { motion, AnimatePresence } from 'motion/react';
 import { ThemeToggle } from './ThemeToggle';
-import type { Move, PassMove } from '../hooks/useGoGame';
-
-function formatMoveEntry(entry: Move | PassMove): { isBlack: boolean; text: string } {
-  const isBlack = entry.player === BLACK;
-  if ('pass' in entry) {
-    return { isBlack, text: 'Pass' };
-  }
-  const colLetter = COLUMNS[entry.col];
-  const rowNum = BOARD_SIZE - entry.row;
-  return { isBlack, text: `${colLetter}${rowNum}` };
-}
 
 export const Home = () => {
   const { state, playMove, pass, undo, newGame, lastMove, score } = useGoGame();

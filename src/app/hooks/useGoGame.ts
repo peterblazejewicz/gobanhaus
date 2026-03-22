@@ -24,6 +24,17 @@ export interface GameState {
 export { BLACK, WHITE, BOARD_SIZE, COLUMNS };
 export type { Player, Position, Move, PassMove, MoveResult, ScoreResult };
 
+/** Format a move history entry for display (used by Sidebar and Home). */
+export function formatMoveEntry(entry: Move | PassMove): { isBlack: boolean; text: string } {
+  const isBlack = entry.player === BLACK;
+  if ('pass' in entry) {
+    return { isBlack, text: 'Pass' };
+  }
+  const colLetter = COLUMNS[entry.col];
+  const rowNum = BOARD_SIZE - entry.row;
+  return { isBlack, text: `${colLetter}${rowNum}` };
+}
+
 // ─── Initial state ───────────────────────────────────────
 
 function createInitialState(): GameState {
@@ -44,24 +55,52 @@ function createInitialState(): GameState {
 
 const STORAGE_KEY = 'gobanhaus_state_v3';
 
+function isValidState(s: unknown): s is GameState {
+  if (!s || typeof s !== 'object') return false;
+  const state = s as Record<string, unknown>;
+  if (!Array.isArray(state.board) || state.board.length !== BOARD_SIZE) return false;
+  for (const row of state.board) {
+    if (!Array.isArray(row) || row.length !== BOARD_SIZE) return false;
+  }
+  if (state.currentPlayer !== BLACK && state.currentPlayer !== WHITE) return false;
+  if (!Array.isArray(state.moveHistory)) return false;
+  if (typeof state.capturedByBlack !== 'number' || typeof state.capturedByWhite !== 'number') return false;
+  return true;
+}
+
 function loadState(): GameState | null {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      const parsed = JSON.parse(stored);
-      if (parsed.version === 3) return parsed.state as GameState;
+    if (!stored) return null;
+
+    const parsed = JSON.parse(stored);
+    if (parsed.version !== 3) {
+      console.warn('[gobanhaus] Saved game version mismatch (expected 3, got %s). Starting fresh.', parsed.version);
+      return null;
     }
-  } catch {
-    // Private browsing or corrupt data
+    if (!isValidState(parsed.state)) {
+      console.warn('[gobanhaus] Saved game state is malformed. Starting fresh.');
+      return null;
+    }
+    return parsed.state;
+  } catch (e) {
+    // SecurityError = private browsing (expected), anything else = corrupt data
+    if (e instanceof DOMException && e.name === 'SecurityError') return null;
+    console.warn('[gobanhaus] Failed to load saved game:', e);
+    return null;
   }
-  return null;
 }
+
+let saveWarningShown = false;
 
 function saveState(state: GameState): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 3, state }));
-  } catch {
-    // Silent fail — private browsing
+  } catch (e) {
+    if (!saveWarningShown) {
+      console.warn('[gobanhaus] Unable to save game state:', e);
+      saveWarningShown = true;
+    }
   }
 }
 

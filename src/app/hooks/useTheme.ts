@@ -11,8 +11,8 @@ export const useTheme = () => {
       if (stored) {
         setPreference(stored);
       }
-    } catch (e) {
-      // Ignore
+    } catch {
+      // Private browsing — theme defaults to 'system'
     }
   }, []);
 
@@ -47,7 +47,7 @@ export const useTheme = () => {
     try {
       localStorage.setItem('go_theme_preference', newPref);
     } catch (e) {
-      // Ignore
+      console.warn('[gobanhaus] Unable to save theme preference:', e);
     }
   };
 

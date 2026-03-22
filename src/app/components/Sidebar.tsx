@@ -1,19 +1,9 @@
 import React, { useRef, useEffect } from 'react';
-import { BLACK, WHITE, COLUMNS, BOARD_SIZE } from '../hooks/useGoGame';
-import type { GameState, Player, Move, PassMove } from '../hooks/useGoGame';
+import { BLACK, WHITE, formatMoveEntry } from '../hooks/useGoGame';
+import type { GameState } from '../hooks/useGoGame';
 
 interface SidebarProps {
   state: GameState;
-}
-
-function formatMoveEntry(entry: Move | PassMove): { isBlack: boolean; text: string } {
-  const isBlack = entry.player === BLACK;
-  if ('pass' in entry) {
-    return { isBlack, text: 'Pass' };
-  }
-  const colLetter = COLUMNS[entry.col];
-  const rowNum = BOARD_SIZE - entry.row;
-  return { isBlack, text: `${colLetter}${rowNum}` };
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ state }) => {
